@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ERP Producción Tortas</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- 🔥 LIBRERÍA PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>ERP SYSTEM</h2>
+
+        <button onclick="abrir('HOME')">🏠 Dashboard</button>
+        <button onclick="abrir('MM')">📦 Inventario</button>
+        <button onclick="abrir('PROD')">🍰 Producción</button>
+        <button onclick="abrir('CLI')">🏪 Clientes</button>
+        <button onclick="abrir('MAT')">📦 Materiales</button>  
+        <button onclick="abrir('VENTAS')">💰 Ventas</button>
+        <button onclick="abrir('RUTA')">🗺️ Ruta</button>
+
+        <!-- 🔥 NUEVO MÓDULO AGREGADO -->
+        <button onclick="location.href='guias.html'">
+            📄 Guías Internas
+        </button>
+
+        <hr>
+
+        <button onclick="logout()" style="background:#ef4444;">
+            Cerrar sesión
+        </button>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="content">
+
+        <div class="card">
+            <h1 id="titulo">Dashboard</h1>
+            <p id="texto">Sistema ERP de producción de tortas</p>
+        </div>
+
+        <!-- INVENTARIO -->
+        <div id="inventarioPanel" class="card" style="display:none; margin-top:20px;">
+            <h2>📦 Inventario</h2>
+
+            <input type="text" id="nombre" placeholder="Ingrediente o producto">
+            <input type="number" id="cantidad" placeholder="Cantidad">
+
+            <button onclick="agregarProducto()">Agregar</button>
+
+            <table id="tabla">
+                <tr>
+                    <th>Item</th>
+                    <th>Cantidad</th>
+                </tr>
+            </table>
+        </div>
+
+        <!-- PRODUCCIÓN -->
+        <div id="produccionPanel" class="card" style="display:none; margin-top:20px;">
+            <h2>🍰 Producción de Tortas</h2>
+
+            <input type="text" id="torta" placeholder="Tipo de torta">
+            <input type="number" id="cantidadTorta" placeholder="Cantidad">
+
+            <button onclick="crearProduccion()">Crear orden</button>
+
+            <ul id="listaProduccion"></ul>
+        </div>
+
+        <!-- CLIENTES -->
+        <div id="clientesPanel" class="card" style="display:none; margin-top:20px;">
+            <h2>🏪 Clientes (Metro / Wong)</h2>
+
+            <input type="text" id="cliente" placeholder="Cliente">
+            <input type="text" id="pedidoCliente" placeholder="Pedido">
+
+            <button onclick="agregarPedidoCliente()">Registrar</button>
+
+            <ul id="listaClientes"></ul>
+        </div>
+
+        <!-- MATERIALES -->
+        <div id="materialesPanel" class="card" style="display:none; margin-top:20px;">
+            <h2>📦 Materiales</h2>
+
+            <select id="tipoMaterial">
+                <option value="Coche">🚗 Coche</option>
+                <option value="Pallet">📦 Pallet</option>
+                <option value="Jaba">🧺 Jaba</option>
+            </select>
+
+            <input type="number" id="cantidadMat" placeholder="Cantidad">
+
+            <button onclick="agregarMaterial()">Agregar material</button>
+
+            <ul id="listaMateriales"></ul>
+        </div>
+
+        <!-- VENTAS -->
+        <div id="ventasPanel" class="card" style="display:none; margin-top:20px;">
+            <h2>💰 Ventas</h2>
+
+            <p>Total ventas: <span id="totalVentas">0</span></p>
+
+            <button onclick="simularVenta()">Simular venta</button>
+        </div>
+
+       ```html id="ruta_nueva"
+```html id="ruta_final"
+<!-- RUTA MEJORADA -->
+<div id="rutaPanel" class="card" style="display:none; margin-top:20px;">
+    <h2>🗺️ Hoja de Ruta</h2>
+
+    <input type="text" id="placa" placeholder="Placa">
+    <input type="text" id="tiendaRuta" placeholder="Tienda">
+    <input type="text" id="distritoRuta" placeholder="Distrito">
+
+    <button onclick="agregarRuta()">Agregar</button>
+
+    <table id="tablaRuta" style="margin-top:15px; width:100%; border-collapse:collapse;">
+        <tr style="background:#007bff; color:white;">
+            <th>Placa</th>
+            <th>Tienda</th>
+            <th>Distrito</th>
+            <th>Acción</th>
+        </tr>
+    </table>
+
+    <button onclick="generarPDFRuta()" style="margin-top:10px; background:green;">
+        📄 Exportar PDF
+    </button>
+</div>
+```
+
+<script src="script.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBb1yyQsCnXcaB0hXLP8eA3kutiNtQUjeg",
+  authDomain: "will-logic.firebaseapp.com",
+  projectId: "will-logic",
+  storageBucket: "will-logic.firebasestorage.app",
+  messagingSenderId: "684566273429",
+  appId: "1:684566273429:web:5c5546e87a22ea3b216a9c",
+  measurementId: "G-QTR73V8ZR6"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+// VERIFICAR SESIÓN
+firebase.auth().onAuthStateChanged(function(user) {
+  if (!user) {
+    // NO está logueado → regresa al login
+    window.location.href = "index.html";
+  }
+});
+</script>
+</body>
+</html>

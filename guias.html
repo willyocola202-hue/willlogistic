@@ -1,0 +1,204 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Guías - Will Logic Tec</title>
+
+    <!-- Librerías PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .eliminar {
+            background: red;
+        }
+
+        #pdfGuia {
+            position: absolute;
+            left: -9999px;
+            background: white;
+            padding: 20px;
+            width: 700px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid black;
+            margin-bottom: 10px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .box {
+            border: 1px solid black;
+            padding: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>📦 GESTIÓN DE GUÍAS</h1>
+
+<form id="formGuia">
+    <input type="text" id="cliente" placeholder="Cliente" required>
+    <input type="text" id="direccion" placeholder="Dirección" required>
+    <input type="text" id="descripcion" placeholder="Descripción" required>
+    <button type="submit">Crear Guía</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Cliente</th>
+            <th>Dirección</th>
+            <th>Descripción</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody id="tablaGuias"></tbody>
+</table>
+
+<script>
+const tablaGuias = document.getElementById("tablaGuias");
+
+document.getElementById("formGuia").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let cliente = document.getElementById("cliente").value;
+    let direccion = document.getElementById("direccion").value;
+    let descripcion = document.getElementById("descripcion").value;
+
+    let fila = document.createElement("tr");
+
+    fila.innerHTML = `
+        <td>${cliente}</td>
+        <td>${direccion}</td>
+        <td>${descripcion}</td>
+        <td>
+            <button onclick="generarPDF('${cliente}','${direccion}','${descripcion}')">📄</button>
+            <button class="eliminar" onclick="eliminarFila(this)">🗑️</button>
+        </td>
+    `;
+
+    tablaGuias.appendChild(fila);
+    document.getElementById("formGuia").reset();
+});
+
+function eliminarFila(btn){
+    btn.parentElement.parentElement.remove();
+}
+
+// 🔥 PDF CORREGIDO
+function generarPDF(cliente, direccion, descripcion){
+
+    const contenedor = document.getElementById("pdfGuia");
+
+    contenedor.innerHTML = `
+        <div class="header">
+            <h2>GUÍA DE REMISIÓN</h2>
+            <p>Will Logic Tec</p>
+        </div>
+
+        <div class="info">
+            <p><strong>Fecha:</strong> ${new Date().toLocaleDateString()}</p>
+            <p><strong>N° Guía:</strong> ${Math.floor(Math.random()*10000)}</p>
+        </div>
+
+        <div class="box">
+            <p><strong>Cliente:</strong> ${cliente}</p>
+            <p><strong>Dirección:</strong> ${direccion}</p>
+        </div>
+
+        <div class="box">
+            <p><strong>Descripción:</strong></p>
+            <p>${descripcion}</p>
+        </div>
+
+        <div class="box">
+            <p><strong>Observaciones:</strong></p>
+            <p>______________________________</p>
+        </div>
+
+        <div class="info" style="margin-top:30px;">
+            <p>Firma Cliente: ____________</p>
+            <p>Firma Transportista: ____________</p>
+        </div>
+    `;
+
+    html2canvas(contenedor).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+
+        pdf.addImage(imgData, 'PNG', 10, 10, 180, 0);
+        pdf.save("Guia.pdf");
+    });
+}
+</script>
+
+<!-- CONTENEDOR PDF -->
+<div id="pdfGuia"></div>
+
+</body>
+</html>
+```

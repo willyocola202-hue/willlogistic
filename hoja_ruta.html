@@ -1,0 +1,191 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Hoja de Ruta - Will Logic Tec</title>
+
+    <!-- Librerías PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .eliminar {
+            background: red;
+        }
+
+        .pdf-btn {
+            margin-top: 15px;
+            background: green;
+        }
+
+        #pdfContenido {
+            padding: 20px;
+            background: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🚚 HOJA DE RUTA</h1>
+
+<form id="formRuta">
+    <input type="text" id="placa" placeholder="Placa" required>
+    <input type="text" id="tienda" placeholder="Tienda" required>
+    <input type="text" id="distrito" placeholder="Distrito" required>
+    <button type="submit">Agregar</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Placa</th>
+            <th>Tienda</th>
+            <th>Distrito</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody id="tablaRuta"></tbody>
+</table>
+
+<button class="pdf-btn" onclick="generarPDF()">📄 Exportar a PDF</button>
+
+<!-- CONTENIDO PARA PDF -->
+<div id="pdfContenido" style="display:none;">
+    <h2 style="text-align:center;">HOJA DE RUTA</h2>
+    <p><strong>Empresa:</strong> Will Logic Tec</p>
+    <p><strong>Fecha:</strong> <span id="fecha"></span></p>
+
+    <table border="1" width="100%" style="border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th>Placa</th>
+                <th>Tienda</th>
+                <th>Distrito</th>
+            </tr>
+        </thead>
+        <tbody id="tablaPDF"></tbody>
+    </table>
+</div>
+
+<script>
+const tabla = document.getElementById("tablaRuta");
+
+document.getElementById("formRuta").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let placa = document.getElementById("placa").value;
+    let tienda = document.getElementById("tienda").value;
+    let distrito = document.getElementById("distrito").value;
+
+    let fila = document.createElement("tr");
+
+    fila.innerHTML = `
+        <td>${placa}</td>
+        <td>${tienda}</td>
+        <td>${distrito}</td>
+        <td>
+            <button class="eliminar" onclick="eliminarFila(this)">❌</button>
+        </td>
+    `;
+
+    tabla.appendChild(fila);
+    document.getElementById("formRuta").reset();
+});
+
+function eliminarFila(btn){
+    btn.parentElement.parentElement.remove();
+}
+
+function generarPDF(){
+
+    let tablaPDF = document.getElementById("tablaPDF");
+    tablaPDF.innerHTML = "";
+
+    let filas = document.querySelectorAll("#tablaRuta tr");
+
+    filas.forEach(fila => {
+        let nuevaFila = fila.cloneNode(true);
+        nuevaFila.removeChild(nuevaFila.lastElementChild);
+        tablaPDF.appendChild(nuevaFila);
+    });
+
+    document.getElementById("fecha").innerText = new Date().toLocaleDateString();
+
+    document.getElementById("pdfContenido").style.display = "block";
+
+    html2canvas(document.getElementById("pdfContenido")).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+
+        pdf.addImage(imgData, 'PNG', 10, 10, 180, 0);
+        pdf.save("Hoja_Ruta.pdf");
+
+        document.getElementById("pdfContenido").style.display = "none";
+    });
+}
+</script>
+
+</body>
+</html>
+```
